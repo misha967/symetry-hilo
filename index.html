@@ -749,14 +749,35 @@ function spawnParticles(win) {
 // ═══════════════════════════════════════
 let audioCtx = null, musicPlaying = false, musicScheduler = null, musicNodes = [];
 const NOTE = n => 440 * Math.pow(2, n/12);
+// D – A – Bm – A – B – A – Bm – A/C# – D – D/F# – G
+// Voix: root, tierce, quinte, septième/neuvième selon l'accord
 const chords = [
-  [NOTE(-7),NOTE(-2),NOTE(2),NOTE(5)],
-  [NOTE(-12),NOTE(-5),NOTE(-2),NOTE(3)],
-  [NOTE(-14),NOTE(-7),NOTE(-2),NOTE(2)],
-  [NOTE(-17),NOTE(-10),NOTE(-5),NOTE(0)],
+  [NOTE(-10),NOTE(-5),NOTE(-2),NOTE(2)],   // D:   D3 F#3 A3 D4
+  [NOTE(-12),NOTE(-7),NOTE(-3),NOTE(0)],   // A:   A2 E3  A3 C#4
+  [NOTE(-10),NOTE(-5),NOTE(-1),NOTE(2)],   // Bm:  D3 F#3 B3 D4
+  [NOTE(-12),NOTE(-7),NOTE(-3),NOTE(0)],   // A:   A2 E3  A3 C#4
+  [NOTE(-12),NOTE(-7),NOTE(-3),NOTE(1)],   // B:   A2 E3  A3 D#4
+  [NOTE(-12),NOTE(-7),NOTE(-3),NOTE(0)],   // A:   A2 E3  A3 C#4
+  [NOTE(-10),NOTE(-5),NOTE(-1),NOTE(2)],   // Bm:  D3 F#3 B3 D4
+  [NOTE(-10),NOTE(-7),NOTE(-3),NOTE(0)],   // A/C#: C#3 E3 A3 C#4
+  [NOTE(-10),NOTE(-5),NOTE(-2),NOTE(2)],   // D:   D3 F#3 A3 D4
+  [NOTE(-7), NOTE(-5),NOTE(-2),NOTE(2)],   // D/F#: F#3 A3 D4
+  [NOTE(-15),NOTE(-10),NOTE(-6),NOTE(-2)], // G:   G2 D3 G3 B3
 ];
-const bass = [NOTE(-31),NOTE(-36),NOTE(-38),NOTE(-43)];
-const CDUR = 3.0;
+const bass = [
+  NOTE(-22), // D2
+  NOTE(-27), // A1
+  NOTE(-22), // B1 (approx)
+  NOTE(-27), // A1
+  NOTE(-26), // B1
+  NOTE(-27), // A1
+  NOTE(-22), // B1
+  NOTE(-25), // C#2
+  NOTE(-22), // D2
+  NOTE(-19), // F#2
+  NOTE(-27), // G1 (approx — G2)
+];
+const CDUR = 2.4; // légèrement plus rapide pour cette progression tonale
 
 function getACtx() {
   if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
