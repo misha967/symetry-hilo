@@ -91,7 +91,9 @@
       transition:transform .55s cubic-bezier(.4,0,.2,1);
       position:relative;
     }
-    .card-flipper.flipped { transform:rotateY(180deg); }
+    /* Default: front visible, flip rotates to show back */
+    /* For next card: starts showing back, flip reveals front */
+    .card-flipper.show-back { transform:rotateY(180deg); }
     .card-face {
       position:absolute; inset:0;
       border-radius:12px;
@@ -104,12 +106,14 @@
       display:flex; flex-direction:column;
       padding:8px;
       box-shadow:0 4px 20px rgba(0,0,0,.4);
+      /* front is visible by default (not rotated) */
     }
     .card-back {
       background: repeating-linear-gradient(
         45deg, #0a0a1a, #0a0a1a 4px, #111128 4px, #111128 8px
       );
       border:1px solid var(--border);
+      /* back starts hidden behind front */
       transform:rotateY(180deg);
       box-shadow:0 4px 20px rgba(0,0,0,.4);
       display:flex; align-items:center; justify-content:center;
@@ -289,9 +293,9 @@
       <!-- Arrow -->
       <div class="card-arrow" id="card-arrow">→</div>
 
-      <!-- Next card -->
+      <!-- Next card — starts showing back -->
       <div class="card-slot next" id="next-slot">
-        <div class="card-flipper" id="next-flipper">
+        <div class="card-flipper show-back" id="next-flipper">
           <div class="card-face card-front" id="next-front">
             <div class="next-qmark">?</div>
           </div>
@@ -409,11 +413,14 @@ function newGame() {
   multipliers = [];
   gamePhase   = 'idle';
 
-  // Reset next card to question mark
+  // Reset next card to back
   const nf = document.getElementById('next-front');
   nf.innerHTML = '<div class="next-qmark">?</div>';
   nf.className = 'card-face card-front';
-  document.getElementById('next-flipper').classList.remove('flipped');
+  const nflipper = document.getElementById('next-flipper');
+  nflipper.style.transition = 'none';
+  nflipper.classList.add('show-back');
+  requestAnimationFrame(() => { nflipper.style.transition = ''; });
   document.getElementById('next-slot').classList.add('next');
 
   // Reset arrow
@@ -544,17 +551,15 @@ function bet(choice) {
   arrow.textContent = choice === 'hi' ? '↑' : choice === 'lo' ? '↓' : '=';
   arrow.className   = 'card-arrow ' + (choice === 'hi' ? 'hi' : choice === 'lo' ? 'lo' : 'eq');
 
-  // Animate next card flip
+  // Animate next card flip — remove show-back to reveal the front
   const flipper = document.getElementById('next-flipper');
-  // First set the card content on the back (which will become front after flip)
   renderCard('next-front', nextCard);
   document.getElementById('next-slot').classList.remove('next');
-  flipper.classList.remove('flipped');
 
   // Force reflow then flip
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      flipper.classList.add('flipped');
+      flipper.classList.remove('show-back');
     });
   });
 
@@ -584,11 +589,14 @@ function bet(choice) {
         currentCard = nextCard;
         renderCard('current-front', currentCard);
 
-        // Reset next slot
+        // Reset next slot to show back
         const nf = document.getElementById('next-front');
         nf.innerHTML = '<div class="next-qmark">?</div>';
         nf.className = 'card-face card-front';
-        document.getElementById('next-flipper').classList.remove('flipped');
+        const nflipper = document.getElementById('next-flipper');
+        nflipper.style.transition = 'none';
+        nflipper.classList.add('show-back');
+        requestAnimationFrame(() => { nflipper.style.transition = ''; });
         document.getElementById('next-slot').classList.add('next');
         arrow.textContent = '→';
         arrow.className   = 'card-arrow';
